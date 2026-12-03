@@ -9,6 +9,7 @@ const { validateLegacyExport, isSeedDemoClient, isSeedDemoLawyer, isSeedDemoCrit
 const { assertNotActiveDatabasePath } = require('./path-safety.cjs');
 const { getLicenseStatus, saveLicenseActivation } = require('./licensing.cjs');
 const { createTelemetry } = require('./telemetry.cjs');
+const { startAutomaticUpdates, stopAutomaticUpdates } = require('./updater.cjs');
 const { assertRoleAllowed, assertAdminOnly, assertValidRole, assertAdminRemainsActive } = require('./access-policy.cjs');
 const { recordBackupRestoreCompleted, recordAttachmentExported } = require('./audit-events.cjs');
 const { getBcvRateUrl, getCaracasDate, parseBcvRatePayload, validateManualBcvRate } = require('./bcv-rate.cjs');
@@ -838,6 +839,7 @@ app.whenReady().then(() => {
   void createTelemetry({ app, productCode: 'NOTARIAVE_DESKTOP' }).initialize();
   registerIpc();
   createWindow();
+  startAutomaticUpdates();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -847,6 +849,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  stopAutomaticUpdates();
   if (db && db.open) {
     try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch (error) { console.error(error); }
     db.close();
