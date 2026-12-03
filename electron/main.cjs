@@ -8,6 +8,7 @@ const { createVerifiedBackup, verifyBackup } = require('./backup.cjs');
 const { validateLegacyExport, isSeedDemoClient, isSeedDemoLawyer, isSeedDemoCriteria } = require('./legacy-import.cjs');
 const { assertNotActiveDatabasePath } = require('./path-safety.cjs');
 const { getLicenseStatus, saveLicenseActivation } = require('./licensing.cjs');
+const { createTelemetry } = require('./telemetry.cjs');
 const { assertRoleAllowed, assertAdminOnly, assertValidRole, assertAdminRemainsActive } = require('./access-policy.cjs');
 const { recordBackupRestoreCompleted, recordAttachmentExported } = require('./audit-events.cjs');
 const { getBcvRateUrl, getCaracasDate, parseBcvRatePayload, validateManualBcvRate } = require('./bcv-rate.cjs');
@@ -834,6 +835,7 @@ app.whenReady().then(() => {
   db = opened.db;
   databasePath = opened.dbPath;
   installationId = getInstallationId();
+  void createTelemetry({ app, productCode: 'NOTARIAVE_DESKTOP' }).initialize();
   registerIpc();
   createWindow();
   app.on('activate', () => {
